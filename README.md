@@ -1,14 +1,28 @@
-# {{description}}
+# Retrieve Google Analytics data in Laravel Go
 
-[![Latest version](https://img.shields.io/github/v/release/{{owner}}/{{repository}}?style=flat-square)](https://github.com/{{owner}}/{{repository}}/releases)
-[![Tests](https://img.shields.io/github/actions/workflow/status/{{owner}}/{{repository}}/ci.yml?branch=main&style=flat-square)](https://github.com/{{owner}}/{{repository}}/actions/workflows/ci.yml)
-[![Go Reference](https://pkg.go.dev/badge/github.com/{{owner}}/{{repository}}.svg)](https://pkg.go.dev/github.com/{{owner}}/{{repository}})
+[![Latest version](https://img.shields.io/github/v/release/spatie/laravel-analytics-go?style=flat-square)](https://github.com/spatie/laravel-analytics-go/releases)
+[![Tests](https://img.shields.io/github/actions/workflow/status/spatie/laravel-analytics-go/ci.yml?branch=main&style=flat-square)](https://github.com/spatie/laravel-analytics-go/actions/workflows/ci.yml)
+[![Go Reference](https://pkg.go.dev/badge/github.com/spatie/laravel-analytics-go.svg)](https://pkg.go.dev/github.com/spatie/laravel-analytics-go)
 
-{{description}}
+Using this package you can easily retrieve data from Google Analytics in Laravel Go.
+
+```go
+period, err := analytics.Days(7, date.Now(r))
+if err != nil {
+    return web.Fail(err)
+}
+pages, err := analytics.From(r).FetchMostVisitedPages(r, period)
+if err != nil {
+    return web.Fail(err)
+}
+return web.JSON(pages)
+```
+
+Most methods return `[]analytics.Row`, with typed counts and dates.
 
 ## Support us
 
-[<img src="https://spatie.be/github-ad-image/{{repository}}.jpg" alt="Support Spatie's open source work" width="419px" />](https://spatie.be/github-ad-click/{{repository}})
+[<img src="https://spatie.be/github-ad-image/laravel-analytics-go.jpg" alt="Support Spatie's open source work" width="419px" />](https://spatie.be/github-ad-click/laravel-analytics-go)
 
 We invest a lot of resources into creating [best in class open source packages](https://spatie.be/open-source). You can support us by [buying one of our paid products](https://spatie.be/open-source/support-us).
 
@@ -16,42 +30,68 @@ We highly appreciate you sending us a postcard from your hometown, mentioning wh
 
 ## Installation
 
-Requires Go 1.27 or newer. After the first release:
+Requires Go 1.27 or newer and Laravel Go `go.laravel.com v0.1.0`.
 
 ```sh
-go get github.com/{{owner}}/{{repository}}@v0.1.0
+go get github.com/spatie/laravel-analytics-go@v0.1.0
 ```
-
-During development, use `go work init . ../{{repository}}` from a neighboring application instead of committing a local `replace` directive.
 
 Install the package explicitly in `bootstrap/app.go`:
 
 ```go
 import (
-    "github.com/{{owner}}/{{repository}}"
+    analytics "github.com/spatie/laravel-analytics-go"
     laravel "go.laravel.com"
 )
 
 func Options() laravel.Options {
     return laravel.Options{
-        Packages: []laravel.Package{ {{package_name}}.New() },
+        Packages: []laravel.Package{ analytics.New() },
     }
 }
 ```
 
-This package requires Laravel Go `go.laravel.com v0.1.0`.
+Set `ANALYTICS_PROPERTY_ID` to your numeric GA4 property ID. Store your service-account JSON at `storage/app/analytics/service-account-credentials.json` or set `ANALYTICS_CREDENTIALS_PATH`.
+
+Responses use Laravel's default cache for 1440 minutes. Set `ANALYTICS_CACHE_LIFETIME_IN_MINUTES=0` to disable caching, or `ANALYTICS_CACHE_STORE` to select a store. Configure settings in code with callbacks passed to `New`.
+
+## How to obtain the credentials to communicate with Google Analytics
+
+Enable the Google Analytics Data API in Google Cloud Console. Create a service account and download its JSON key. In your GA4 property's access management, grant the account's `client_email` the Analyst role. Keep the key outside version control and public assets.
+
+See [installation and setup](docs/installation-and-setup.md) for the full guide and all configuration hooks.
 
 ## Usage
 
 ```go
-message := {{package_name}}.From(r).Message
+period, err := analytics.Months(6, date.Now(ctx))
+if err != nil {
+    return err
+}
+rows, err := analytics.From(ctx).FetchVisitorsAndPageViews(ctx, period)
 ```
 
-`r` is the handler's `*web.Request`. From a job or listener, pass its `context.Context` instead. The service defaults to `Hello from Spatie!`. Set `{{env_prefix}}_MESSAGE` or pass a callback to `New(func(cfg *{{package_name}}.Config) { cfg.Message = "Custom message" })`. Explicit callbacks run after environment defaults. Set `cfg.Service` to supply a service instance instead of creating one from `cfg.Message`.
+`r` is the handler's `*web.Request`. From a job, command or listener, pass its `context.Context` as `ctx`. Import `go.laravel.com/date` for the app-controlled clock and `go.laravel.com/web` for responses. Supply today's date in the property's timezone. Periods include both endpoints.
 
-See the [documentation](https://spatie.be/docs/{{repository}}/v1/introduction).
+## Provided methods
+
+- `FetchVisitorsAndPageViews` returns `pageTitle`, `activeUsers` and `screenPageViews`.
+- `FetchVisitorsAndPageViewsByDate` adds `date`, newest first.
+- `FetchTotalVisitorsAndPageViews` returns daily `date`, `activeUsers` and `screenPageViews`, newest first.
+- `FetchMostVisitedPages` returns `pageTitle`, `fullPageUrl` and `screenPageViews`.
+- `FetchTopReferrers` returns `pageReferrer` and `screenPageViews`.
+- `FetchUserTypes` returns `newVsReturning` and `activeUsers`.
+- `FetchTopBrowsers`, `FetchTopCountries` and `FetchTopOperatingSystems` return the named dimension and `screenPageViews`.
+- `Get` accepts a custom `Query` with metrics, dimensions, filters, order and pagination.
+- `GetRealtime` accepts an explicit `MinuteRange` and custom query.
+
+Named reports take a context, period and optional settings such as `analytics.Limit(100)` and `analytics.Offset(20)`. Raw Google requests and the SDK service are available too. Counts are `int64`, `date` is `time.Time`, and unknown values remain strings. Daily users are not additive across a period.
+
+See the [documentation](https://spatie.be/docs/laravel-analytics-go/v1/introduction).
 
 ## Testing
+
+Supply `cfg.Client = analytics.Fake(analytics.Row{"pageTitle": "Test Page"})` in a registration callback to replace high-level reports without credentials or network access. See [testing](docs/testing.md) for app-scoped fixtures and SDK transport injection.
 
 ```sh
 go test -race ./...
@@ -72,7 +112,7 @@ Please review [our security policy](SECURITY.md) on how to report security vulne
 ## Credits
 
 - [Freek Van der Herten](https://github.com/freekmurze)
-- [All Contributors](https://github.com/{{owner}}/{{repository}}/graphs/contributors)
+- [All Contributors](https://github.com/spatie/laravel-analytics-go/graphs/contributors)
 
 ## License
 
