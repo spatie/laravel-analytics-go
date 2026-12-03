@@ -15,14 +15,16 @@ func visitors(ctx context.Context) ([]analytics.Row, error) {
 }
 ```
 
-The returned rows contain `pageTitle`, `activeUsers` and `screenPageViews`. Import `context`, `github.com/spatie/laravel-analytics-go` as `analytics`, and `go.laravel.com/date`. Pass a Laravel request, job, command or listener context as `ctx`. The method snippets below show calls to use inside your own error-returning function. Check each error before using its result.
+The returned rows contain `pageTitle`, `activeUsers` and `screenPageViews`. Import `context`, `github.com/spatie/laravel-analytics-go` as `analytics`, and `go.laravel.com/date`. Pass a Laravel request, job, command or listener context as `ctx`.
 
 ## Periods
 
 `Days`, `Months` and `Years` take an explicit `today` value. Use `date.Now(ctx)` with the property's timezone rather than relying on a server's local date. Both endpoints are included, so `Days(7, today)` covers eight calendar dates.
 
 ```go
-period, err := analytics.Months(6, date.Now(ctx))
+func lastSixMonths(ctx context.Context) (analytics.Period, error) {
+	return analytics.Months(6, date.Now(ctx))
+}
 ```
 
 Months and years clamp to the last valid date of shorter months. For example, one month before March 31, 2024 is February 29, 2024. This deliberate difference avoids PHP/Go month overflow into March.
@@ -30,111 +32,133 @@ Months and years clamp to the last valid date of shorter months. For example, on
 For more control, pass a start date and an end date:
 
 ```go
-period, err := analytics.Create(startDate, endDate)
+func customPeriod(startDate, endDate time.Time) (analytics.Period, error) {
+	return analytics.Create(startDate, endDate)
+}
 ```
 
 Reversed dates return an error. Use dates in the property's timezone. Times of day are omitted from the Google request. Returned `date` values are calendar dates represented at UTC midnight, not event timestamps.
 
 ## Provided methods
 
-All methods take `context.Context` first, then a `Period`, and return `([]analytics.Row, error)`. Optional report settings follow the period. Errors never become empty successful reports.
+All methods take a context and a period, and return `([]analytics.Row, error)`.
 
 ### Visitors and page views
 
 ```go
-rows, err := client.FetchVisitorsAndPageViews(ctx, period)
+func visitorsAndPageViews(ctx context.Context, client *analytics.Client, period analytics.Period) ([]analytics.Row, error) {
+	return client.FetchVisitorsAndPageViews(ctx, period)
+}
 ```
 
-Each row holds `activeUsers`, `screenPageViews` and `pageTitle`. The default limit is 10.
+The function returns rows with `activeUsers`, `screenPageViews` and `pageTitle`.
 
 ### Visitors and page views by date
 
 ```go
-rows, err := client.FetchVisitorsAndPageViewsByDate(ctx, period)
+func visitorsByDate(ctx context.Context, client *analytics.Client, period analytics.Period) ([]analytics.Row, error) {
+	return client.FetchVisitorsAndPageViewsByDate(ctx, period)
+}
 ```
 
-Each row holds `date`, `activeUsers`, `screenPageViews` and `pageTitle`. Dates sort descending, matching PHP. The default limit is 10.
+The function returns rows with `date`, `activeUsers`, `screenPageViews` and `pageTitle`.
 
 ### Total visitors and pageviews
 
 ```go
-rows, err := client.FetchTotalVisitorsAndPageViews(ctx, period)
+func totalVisitors(ctx context.Context, client *analytics.Client, period analytics.Period) ([]analytics.Row, error) {
+	return client.FetchTotalVisitorsAndPageViews(ctx, period)
+}
 ```
 
-Each row holds `date`, `activeUsers` and `screenPageViews`. Dates sort descending. The default limit is 20. Despite its name this returns daily rows, not one period-wide total. Daily active users are not additive. To retrieve distinct users for the whole period, call `Get` with no dimensions.
+The function returns rows with `date`, `activeUsers` and `screenPageViews`.
 
 ### Most visited pages
 
 ```go
-rows, err := client.FetchMostVisitedPages(ctx, period, analytics.Limit(20))
+func mostVisited(ctx context.Context, client *analytics.Client, period analytics.Period) ([]analytics.Row, error) {
+	return client.FetchMostVisitedPages(ctx, period, analytics.Limit(20))
+}
 ```
 
-Each row holds `fullPageUrl`, `pageTitle` and `screenPageViews`, sorted by pageviews descending. The default limit is 20. Titles and URLs remain separate combinations. Google's `fullPageUrl` can omit the scheme.
+The function returns rows with `fullPageUrl`, `pageTitle` and `screenPageViews`.
 
 ### Top referrers
 
 ```go
-rows, err := client.FetchTopReferrers(ctx, period)
+func topReferrers(ctx context.Context, client *analytics.Client, period analytics.Period) ([]analytics.Row, error) {
+	return client.FetchTopReferrers(ctx, period)
+}
 ```
 
-Each row holds `screenPageViews` and `pageReferrer`, sorted by pageviews descending. The default limit is 20. Empty referrers are preserved.
+The function returns rows with `screenPageViews` and `pageReferrer`.
 
 ### User types
 
 ```go
-rows, err := client.FetchUserTypes(ctx, period)
+func userTypes(ctx context.Context, client *analytics.Client, period analytics.Period) ([]analytics.Row, error) {
+	return client.FetchUserTypes(ctx, period)
+}
 ```
 
-Each row holds `activeUsers` and `newVsReturning`, which can be `new`, `returning`, or a Google label such as `(not set)`. The default limit is 10.
+The function returns rows with `activeUsers` and `newVsReturning`, with values such as `new` or `returning`.
 
 ### Top browsers
 
 ```go
-rows, err := client.FetchTopBrowsers(ctx, period)
+func topBrowsers(ctx context.Context, client *analytics.Client, period analytics.Period) ([]analytics.Row, error) {
+	return client.FetchTopBrowsers(ctx, period)
+}
 ```
 
-Each row holds `screenPageViews` and `browser`, sorted by pageviews descending. The default limit is 10.
+The function returns rows with `screenPageViews` and `browser`.
 
 ### Top countries
 
 ```go
-rows, err := client.FetchTopCountries(ctx, period)
+func topCountries(ctx context.Context, client *analytics.Client, period analytics.Period) ([]analytics.Row, error) {
+	return client.FetchTopCountries(ctx, period)
+}
 ```
 
-Each row holds `screenPageViews` and `country`, sorted by pageviews descending. The default limit is 10.
+The function returns rows with `screenPageViews` and `country`.
 
 ### Top operating systems
 
 ```go
-rows, err := client.FetchTopOperatingSystems(ctx, period)
+func topOperatingSystems(ctx context.Context, client *analytics.Client, period analytics.Period) ([]analytics.Row, error) {
+	return client.FetchTopOperatingSystems(ctx, period)
+}
 ```
 
-Each row holds `screenPageViews` and `operatingSystem`, sorted by pageviews descending. The default limit is 10.
+The function returns rows with `screenPageViews` and `operatingSystem`.
 
 ### All other Google Analytics queries
 
 For all other queries use `Get`:
 
 ```go
-rows, err := client.Get(ctx, period, analytics.Query{
-    Metrics: []string{"activeUsers", "screenPageViews"},
-    Dimensions: []string{"country", "city"},
-    Limit: 100,
-    Offset: 20,
-    OrderBy: []*analyticsdata.OrderBy{
-        analytics.DimensionOrder("city", false),
-        analytics.MetricOrder("screenPageViews", true),
-    },
-    KeepEmptyRows: true,
-})
+func customQuery(ctx context.Context, client *analytics.Client, period analytics.Period) ([]analytics.Row, error) {
+	return client.Get(ctx, period, analytics.Query{
+		Metrics:    []string{"activeUsers", "screenPageViews"},
+		Dimensions: []string{"country", "city"},
+		Limit:      100,
+		Offset:     20,
+		OrderBy: []*analyticsdata.OrderBy{
+			analytics.DimensionOrder("city", false),
+			analytics.MetricOrder("screenPageViews", true),
+		},
+		KeepEmptyRows: true,
+	})
+}
 ```
 
 Import `google.golang.org/api/analyticsdata/v1beta` as `analyticsdata` for Google types.
 
-- `Metrics` lists the [metrics](https://developers.google.com/analytics/devguides/reporting/data/v1/api-schema#metrics) to retrieve. At least one is required.
-- `Dimensions` lists the [dimensions](https://developers.google.com/analytics/devguides/reporting/data/v1/api-schema#dimensions) to group by. Omit them for period-wide aggregates.
-- `Limit` is the maximum rows in a single request. Zero defaults to 10. Limits above 250,000 or below zero return an error.
-- `Offset` is zero-based pagination. Use it with a limit and stable ordering to fetch another page. Data can change between requests.
+- `Metrics` lists the [metrics](https://developers.google.com/analytics/devguides/reporting/data/v1/api-schema#metrics) to retrieve.
+- `Dimensions` lists the [dimensions](https://developers.google.com/analytics/devguides/reporting/data/v1/api-schema#dimensions) to group by.
+- `Limit` is the maximum number of results to return. Zero defaults to 10.
+- `Offset` defaults to zero. Use it with `Limit` for pagination.
 - `OrderBy` lists sorting rules in precedence order. `true` means descending.
 - `KeepEmptyRows` includes rows with all-zero metrics if a filter does not remove them.
 
@@ -143,32 +167,38 @@ Named reports accept `analytics.Limit(n)`, `analytics.Offset(n)` and any `func(*
 `DimensionFilter` and `MetricFilter` accept Google's complete `FilterExpression` type, including nested AND/OR/NOT groups. Dimension filters run before aggregation. Metric filters act after aggregation, like SQL's HAVING clause.
 
 ```go
-query.DimensionFilter = &analyticsdata.FilterExpression{
-    Filter: &analyticsdata.Filter{
-        FieldName: "eventName",
-        StringFilter: &analyticsdata.StringFilter{MatchType: "EXACT", Value: "click"},
-    },
-}
-query.MetricFilter = &analyticsdata.FilterExpression{
-    Filter: &analyticsdata.Filter{
-        FieldName: "eventCount",
-        NumericFilter: &analyticsdata.NumericFilter{
-            Operation: "GREATER_THAN",
-            Value: &analyticsdata.NumericValue{Int64Value: 3},
-        },
-    },
+func filteredQuery() analytics.Query {
+	query := analytics.Query{Metrics: []string{"eventCount"}}
+	query.DimensionFilter = &analyticsdata.FilterExpression{
+		Filter: &analyticsdata.Filter{
+			FieldName:    "eventName",
+			StringFilter: &analyticsdata.StringFilter{MatchType: "EXACT", Value: "click"},
+		},
+	}
+	query.MetricFilter = &analyticsdata.FilterExpression{
+		Filter: &analyticsdata.Filter{
+			FieldName: "eventCount",
+			NumericFilter: &analyticsdata.NumericFilter{
+				Operation: "GREATER_THAN",
+				Value:     &analyticsdata.NumericValue{Int64Value: 3},
+			},
+		},
+	}
+	return query
 }
 ```
 
-Column names must be nonempty and unique. Known counts (`visitors`, `pageViews`, `activeUsers`, `newUsers`, `screenPageViews`, `active1DayUsers`, `active7DayUsers`, `active28DayUsers`) become nonnegative `int64` values. Malformed counts, dates and row shapes return errors. Unknown columns, including decimal metrics, remain strings.
+Known counts become `int64` values and `date` becomes a `time.Time`. Other values remain strings.
 
 ## Realtime reports
 
 ```go
-rows, err := client.GetRealtime(ctx,
-    analytics.MinuteRange{StartMinutesAgo: 29, EndMinutesAgo: 0},
-    analytics.Query{Metrics: []string{"activeUsers"}, Dimensions: []string{"country"}},
-)
+func realtime(ctx context.Context, client *analytics.Client) ([]analytics.Row, error) {
+	return client.GetRealtime(ctx,
+		analytics.MinuteRange{StartMinutesAgo: 29, EndMinutesAgo: 0},
+		analytics.Query{Metrics: []string{"activeUsers"}, Dimensions: []string{"country"}},
+	)
+}
 ```
 
 Minutes are inclusive, from the older start to the newer end. High-level realtime queries require `0 <= end <= start <= 29` for standard properties. They support filters, order and a limit, but reject offsets and `KeepEmptyRows` rather than silently ignoring them. Use a short cache lifetime or disable caching when freshness matters.
@@ -176,15 +206,16 @@ Minutes are inclusive, from the older start to the newer end. High-level realtim
 ## Switching properties
 
 ```go
-other, err := client.WithPropertyID("987654321")
+func anotherProperty(client *analytics.Client) (*analytics.Client, error) {
+	return client.WithPropertyID("987654321")
+}
 ```
 
-This returns a separate client sharing authentication and cache infrastructure, with property-specific cache entries. It does not mutate the original app-scoped client. Invalid property IDs return an error. `PropertyID()` reads the current value.
+This returns a client for the other property without changing the original client.
 
 ## Raw Google requests
 
-`RunReport(ctx, *analyticsdata.RunReportRequest)` and `RunRealtimeReport(ctx, *analyticsdata.RunRealtimeReportRequest)` use this client's property, cache serialized responses, and return Google's response structs. These preserve API response data such as totals, row count and quota fields, but do not retain HTTP response headers through serialization. They do not cast values or apply high-level query validation. Use them for Google options beyond the high-level interface.
-
-`AnalyticsService()` exposes the underlying SDK service. Calls made directly on it bypass package caching and casting. Configure the service before concurrent use. Raw methods are not supported by `Fake`.
-
-Go has no runtime macros. Compose or embed `*analytics.Client` in your own application service when adding methods instead of modifying a global facade.
+Use `RunReport` or `RunRealtimeReport` for Google options beyond the high-level
+interface. They take Google's request structs and return Google's response structs.
+`AnalyticsService()` gives you the underlying SDK service. Calls directly on it
+bypass the package's caching and value conversion.

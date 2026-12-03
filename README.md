@@ -42,14 +42,14 @@ Install the package explicitly in `bootstrap/app.go`:
 
 ```go
 import (
-    analytics "github.com/spatie/laravel-analytics-go"
-    laravel "go.laravel.com"
+	analytics "github.com/spatie/laravel-analytics-go"
+	laravel "go.laravel.com"
 )
 
 func Options() laravel.Options {
-    return laravel.Options{
-        Packages: []laravel.Package{ analytics.New() },
-    }
+	return laravel.Options{
+		Packages: []laravel.Package{analytics.New()},
+	}
 }
 ```
 
@@ -75,7 +75,7 @@ func visitors(ctx context.Context) ([]analytics.Row, error) {
 }
 ```
 
-`r` is the handler's `*web.Request`. From a job, command or listener, pass its `context.Context` as `ctx`. Import `go.laravel.com/date` for the app-controlled clock and `go.laravel.com/web` for responses. Supply today's date in the property's timezone. Periods include both endpoints.
+Import `context`, `github.com/spatie/laravel-analytics-go` as `analytics` and `go.laravel.com/date`. Pass a Laravel request, job or command context as `ctx`. Periods include both endpoints.
 
 ## Provided methods
 
