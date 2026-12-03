@@ -1,6 +1,6 @@
 ---
 title: v1
-slogan: {{description_quoted}}
-githubUrl: https://github.com/{{owner}}/{{repository}}
+slogan: "Retrieve Google Analytics data in Laravel Go"
+githubUrl: https://github.com/spatie/laravel-analytics-go
 branch: main
 ---
