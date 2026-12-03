@@ -7,15 +7,17 @@
 Using this package you can easily retrieve data from Google Analytics in Laravel Go.
 
 ```go
-period, err := analytics.Days(7, date.Now(r))
-if err != nil {
-    return web.Fail(err)
+func mostVisitedPages(r *web.Request) *web.Response {
+	period, err := analytics.Days(7, date.Now(r))
+	if err != nil {
+		return web.Fail(err)
+	}
+	pages, err := analytics.From(r).FetchMostVisitedPages(r, period)
+	if err != nil {
+		return web.Fail(err)
+	}
+	return web.JSON(pages)
 }
-pages, err := analytics.From(r).FetchMostVisitedPages(r, period)
-if err != nil {
-    return web.Fail(err)
-}
-return web.JSON(pages)
 ```
 
 Most methods return `[]analytics.Row`, with typed counts and dates.
@@ -64,11 +66,13 @@ See [installation and setup](docs/installation-and-setup.md) for the full guide 
 ## Usage
 
 ```go
-period, err := analytics.Months(6, date.Now(ctx))
-if err != nil {
-    return err
+func visitors(ctx context.Context) ([]analytics.Row, error) {
+	period, err := analytics.Months(6, date.Now(ctx))
+	if err != nil {
+		return nil, err
+	}
+	return analytics.From(ctx).FetchVisitorsAndPageViews(ctx, period)
 }
-rows, err := analytics.From(ctx).FetchVisitorsAndPageViews(ctx, period)
 ```
 
 `r` is the handler's `*web.Request`. From a job, command or listener, pass its `context.Context` as `ctx`. Import `go.laravel.com/date` for the app-controlled clock and `go.laravel.com/web` for responses. Supply today's date in the property's timezone. Periods include both endpoints.

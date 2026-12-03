@@ -6,14 +6,16 @@ weight: 4
 When installation is done you can easily retrieve Analytics data. Nearly all methods return a slice of rows.
 
 ```go
-period, err := analytics.Days(7, date.Now(ctx))
-if err != nil {
-    return err
+func visitors(ctx context.Context) ([]analytics.Row, error) {
+	period, err := analytics.Days(7, date.Now(ctx))
+	if err != nil {
+		return nil, err
+	}
+	return analytics.From(ctx).FetchVisitorsAndPageViews(ctx, period)
 }
-rows, err := analytics.From(ctx).FetchVisitorsAndPageViews(ctx, period)
 ```
 
-Here `rows` contains `pageTitle`, `activeUsers` and `screenPageViews`. Pass a Laravel request, job, command or listener context as `ctx`.
+The returned rows contain `pageTitle`, `activeUsers` and `screenPageViews`. Import `context`, `github.com/spatie/laravel-analytics-go` as `analytics`, and `go.laravel.com/date`. Pass a Laravel request, job, command or listener context as `ctx`. The method snippets below show calls to use inside your own error-returning function. Check each error before using its result.
 
 ## Periods
 
