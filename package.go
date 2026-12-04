@@ -55,7 +55,7 @@ func LaravelCache(store string) CacheFunc {
 		if store == "" {
 			return cache.Remember(ctx, key, ttl, load)
 		}
-		return cache.Named(ctx, store).Remember[[]byte](ctx, key, ttl, load)
+		return cache.Use(store).Remember[[]byte](ctx, key, ttl, load)
 	}
 }
 

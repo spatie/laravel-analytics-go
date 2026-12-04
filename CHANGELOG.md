@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.1
+
+- Require Laravel Go v0.2.0 and use its lazy named-cache selector.
+
 ## v0.1.0
 
 - Initial Go port of Spatie Laravel Analytics for the GA4 Data API.

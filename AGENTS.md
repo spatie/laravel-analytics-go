@@ -2,7 +2,7 @@
 
 This repository is a reusable Go module, not an application. Keep the public API at the module root. Add `internal/` or domain subpackages only when the implementation needs them. Do not add a `src/` folder or an empty `cmd/` application.
 
-Use `go.laravel.com v0.1.0`. Read version-matched docs with `.agents/skills/writing-laravel-go-apps/scripts/docs-path.sh`, starting with `packages.md`. The seven upstream application skills are vendored with their license and source commit. Load the matching backend skills for models, queues, events, validation, auth and testing. The frontend skill is needed only if this package adds an Inertia interface.
+Use `go.laravel.com v0.2.0`. Read version-matched docs with `.agents/skills/writing-laravel-go-apps/scripts/docs-path.sh`, starting with `packages.md`. The installed docs take precedence over older API examples in the seven vendored upstream application skills. Load the matching backend skills for models, queues, events, validation, auth and testing. The frontend skill is needed only if this package adds an Inertia interface.
 
 Package-specific conventions take precedence over application layout examples in upstream skills. Implement `Register(*laravel.Registrar) error`, keep it repeatable, and expose configuration callbacks after environment defaults. Use native registrar methods instead of a package-tools wrapper. Tests use `laraveltest.New` with explicit options, not an application's `tests.New` helper. In v0.1.0, `Options.Register` appends services and `ServicesOf` returns the first matching type, so use explicit configuration injection rather than duplicate service registration for replacements.
 
