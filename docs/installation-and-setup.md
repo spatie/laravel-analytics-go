@@ -3,10 +3,10 @@ title: Installation and setup
 weight: 3
 ---
 
-This version requires Go 1.27 or higher and Laravel Go `go.laravel.com v0.2.0` or newer.
+This version requires Go 1.27 or higher and Laravel Go `go.laravel.com v0.4.0` or newer.
 
 ```sh
-go get github.com/spatie/laravel-analytics-go@v0.1.1
+go get github.com/spatie/laravel-analytics-go@v0.1.2
 ```
 
 Install the package explicitly in `bootstrap/app.go`. Adding the module alone does not register it.
