@@ -4,7 +4,7 @@ go 1.27
 
 require (
 	github.com/google/uuid v1.6.0
-	go.laravel.com v0.4.0
+	go.laravel.com v0.5.0
 	golang.org/x/oauth2 v0.38.0
 	google.golang.org/api v0.319.0
 )
